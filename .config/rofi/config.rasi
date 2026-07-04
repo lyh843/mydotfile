@@ -1,0 +1,82 @@
+configuration {
+  modi: "drun,run,window";
+  show-icons: true;
+  icon-theme: "Papirus-Dark";
+  font: "JetBrainsMono Nerd Font 12";
+  terminal: "wezterm";
+  drun-display-format: "{name}";
+  display-drun: "apps";
+  display-run: "run";
+  display-window: "win";
+}
+
+* {
+  bg: #11111bee;
+  panel: #1e1e2edd;
+  text: #cdd6f4ff;
+  muted: #a6adc8ff;
+  accent: #89b4faff;
+  urgent: #f38ba8ff;
+}
+
+window {
+  width: 42%;
+  border: 1px;
+  border-color: @accent;
+  border-radius: 8px;
+  background-color: @bg;
+}
+
+mainbox {
+  padding: 14px;
+  spacing: 10px;
+  background-color: transparent;
+}
+
+inputbar {
+  padding: 10px 12px;
+  border-radius: 6px;
+  background-color: @panel;
+  text-color: @text;
+}
+
+prompt {
+  text-color: @accent;
+  padding: 0 8px 0 0;
+}
+
+entry {
+  text-color: @text;
+  placeholder: "Search";
+  placeholder-color: @muted;
+}
+
+listview {
+  lines: 8;
+  columns: 1;
+  spacing: 6px;
+  fixed-height: true;
+  background-color: transparent;
+}
+
+element {
+  padding: 9px 10px;
+  border-radius: 6px;
+  background-color: transparent;
+  text-color: @text;
+}
+
+element selected {
+  background-color: @accent;
+  text-color: #11111bff;
+}
+
+element-icon {
+  size: 20px;
+  margin: 0 10px 0 0;
+}
+
+element-text {
+  text-color: inherit;
+}
+
