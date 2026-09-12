@@ -8,7 +8,7 @@
   "margin-right": 10,
   "modules-left": ["hyprland/workspaces"],
   "modules-center": ["hyprland/window"],
-  "modules-right": ["tray", "bluetooth", "pulseaudio", "network", "battery", "clock"],
+  "modules-right": ["tray", "custom/notifications", "idle_inhibitor", "bluetooth", "pulseaudio", "network", "battery", "clock", "custom/power"],
 
   "hyprland/workspaces": {
     "disable-scroll": true,
@@ -18,13 +18,41 @@
 
   "hyprland/window": {
     "format": "{}",
-    "max-length": 70,
+    "max-length": 40,
     "separate-outputs": true
   },
 
   "tray": {
     "icon-size": 16,
     "spacing": 8
+  },
+
+  "custom/notifications": {
+    "format": "{text}",
+    "exec": "python3 \"$HOME/.config/waybar/scripts/notifications.py\" status",
+    "return-type": "json",
+    "interval": 5,
+    "exec-on-event": true,
+    "on-click": "python3 \"$HOME/.config/waybar/scripts/notifications.py\" history",
+    "on-click-right": "python3 \"$HOME/.config/waybar/scripts/notifications.py\" toggle"
+  },
+
+  "idle_inhibitor": {
+    "format": "{icon}",
+    "format-icons": {
+      "activated": "\uf0f4 30m",
+      "deactivated": "\uf0f4"
+    },
+    "start-activated": false,
+    "timeout": 30,
+    "tooltip-format-activated": "Keep awake on (30-minute limit)\nAutomatic locking and screen blanking paused",
+    "tooltip-format-deactivated": "Keep awake off\nAutomatic locking and screen blanking enabled"
+  },
+
+  "custom/power": {
+    "format": "\uf011",
+    "tooltip-format": "Power menu",
+    "on-click": "sh \"$HOME/.config/rofi/scripts/power-menu.sh\""
   },
 
   "bluetooth": {
@@ -52,7 +80,7 @@
     "format-ethernet": "eth",
     "format-disconnected": "offline",
     "tooltip-format": "{ifname}: {ipaddr}",
-    "on-click": "networkmanager_dmenu"
+    "on-click": "nm-connection-editor"
   },
 
   "battery": {

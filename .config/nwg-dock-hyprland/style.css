@@ -1,0 +1,78 @@
+* {
+    font-family: "Noto Sans", "Noto Sans CJK SC", sans-serif;
+    font-size: 13px;
+}
+
+/* The invisible hotspot is also a window. Paint only the dock's #box. */
+window {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+#box {
+    margin: 8px;
+    padding: 6px 8px;
+    background: rgba(242, 244, 247, 0.24);
+    border: 1px solid rgba(255, 255, 255, 0.50);
+    border-radius: 16px;
+    box-shadow: 0 2px 6px rgba(20, 23, 28, 0.18),
+                inset 0 1px 0 rgba(255, 255, 255, 0.30);
+}
+
+#box button {
+    min-width: 48px;
+    min-height: 48px;
+    margin: 0 2px;
+    padding: 4px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    box-shadow: none;
+    color: #252a32;
+    transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+#box button:hover {
+    background: rgba(255, 255, 255, 0.22);
+    border-color: rgba(255, 255, 255, 0.32);
+}
+
+#box button:active {
+    background: rgba(20, 23, 28, 0.12);
+}
+
+#box button:focus {
+    border-color: #89b4fa;
+}
+
+#box image {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+tooltip,
+menu {
+    padding: 6px;
+    background: rgba(242, 244, 247, 0.97);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    border-radius: 8px;
+    box-shadow: none;
+    color: #252a32;
+}
+
+tooltip label,
+menu label {
+    color: #252a32;
+    text-shadow: none;
+}
+
+menuitem {
+    padding: 6px 10px;
+    border-radius: 4px;
+}
+
+menuitem:hover {
+    background: rgba(137, 180, 250, 0.30);
+}

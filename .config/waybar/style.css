@@ -43,7 +43,10 @@ window#waybar {
 #pulseaudio,
 #network,
 #battery,
-#clock {
+#clock,
+#custom-notifications,
+#idle_inhibitor,
+#custom-power {
   padding: 0 10px;
   margin: 4px 2px;
   border-radius: 6px;
@@ -65,4 +68,34 @@ window#waybar {
 
 #battery.critical {
   color: #f38ba8;
+}
+
+#custom-notifications {
+  min-width: 36px;
+}
+
+#custom-notifications.paused {
+  color: #f9e2af;
+}
+
+#custom-notifications.error,
+#custom-power {
+  color: #f38ba8;
+}
+
+#idle_inhibitor {
+  min-width: 48px;
+}
+
+#idle_inhibitor.activated {
+  color: #f9e2af;
+  background: rgba(249, 226, 175, 0.18);
+}
+
+#idle_inhibitor.deactivated {
+  color: #a6adc8;
+}
+
+#custom-power {
+  min-width: 18px;
 }
