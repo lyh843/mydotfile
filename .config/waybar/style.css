@@ -39,6 +39,7 @@ window#waybar {
 }
 
 #tray,
+#bluetooth,
 #pulseaudio,
 #network,
 #battery,
@@ -49,6 +50,15 @@ window#waybar {
   background: rgba(49, 50, 68, 0.72);
 }
 
+#bluetooth.connected {
+  color: #a6e3a1;
+}
+
+#bluetooth.disabled,
+#bluetooth.off {
+  color: #6c7086;
+}
+
 #battery.warning {
   color: #f9e2af;
 }
@@ -56,4 +66,3 @@ window#waybar {
 #battery.critical {
   color: #f38ba8;
 }
-

@@ -8,7 +8,7 @@
   "margin-right": 10,
   "modules-left": ["hyprland/workspaces"],
   "modules-center": ["hyprland/window"],
-  "modules-right": ["tray", "pulseaudio", "network", "battery", "clock"],
+  "modules-right": ["tray", "bluetooth", "pulseaudio", "network", "battery", "clock"],
 
   "hyprland/workspaces": {
     "disable-scroll": true,
@@ -27,6 +27,17 @@
     "spacing": 8
   },
 
+  "bluetooth": {
+    "format": "bt {status}",
+    "format-disabled": "bt off",
+    "format-off": "bt off",
+    "format-on": "bt on",
+    "format-connected": "bt {device_alias}",
+    "tooltip-format": "Bluetooth: {status}",
+    "tooltip-format-connected": "{device_alias}\n{device_address}",
+    "on-click": "blueman-manager"
+  },
+
   "pulseaudio": {
     "format": "{icon} {volume}%",
     "format-muted": "muted",
@@ -40,7 +51,8 @@
     "format-wifi": "wifi {essid}",
     "format-ethernet": "eth",
     "format-disconnected": "offline",
-    "tooltip-format": "{ifname}: {ipaddr}"
+    "tooltip-format": "{ifname}: {ipaddr}",
+    "on-click": "networkmanager_dmenu"
   },
 
   "battery": {
@@ -58,4 +70,3 @@
     "tooltip-format": "{:%A, %B %d, %Y}"
   }
 }
-

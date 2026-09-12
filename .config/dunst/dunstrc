@@ -22,7 +22,7 @@
     frame_color = "#89b4fa"
     separator_color = frame
     sort = yes
-    idle_threshold = 120
+    idle_threshold = 0
     font = JetBrainsMono Nerd Font 10
     line_height = 0
     markup = full
@@ -32,6 +32,7 @@
     show_age_threshold = 60
     ellipsize = middle
     ignore_newline = no
+    ignore_dbusclose = true
     stack_duplicates = true
     hide_duplicate_count = false
     show_indicators = yes
@@ -50,16 +51,18 @@
 [urgency_low]
     background = "#1e1e2e"
     foreground = "#cdd6f4"
-    timeout = 4
+    timeout = 5
+    override_dbus_timeout = 5
 
 [urgency_normal]
     background = "#1e1e2e"
     foreground = "#cdd6f4"
-    timeout = 6
+    timeout = 5
+    override_dbus_timeout = 5
 
 [urgency_critical]
     background = "#1e1e2e"
     foreground = "#f38ba8"
     frame_color = "#f38ba8"
-    timeout = 0
-
+    timeout = 5
+    override_dbus_timeout = 5
