@@ -40,52 +40,61 @@
   "idle_inhibitor": {
     "format": "{icon}",
     "format-icons": {
-      "activated": "\uf0f4 30m",
+      "activated": "\uf0f4 30分",
       "deactivated": "\uf0f4"
     },
     "start-activated": false,
     "timeout": 30,
-    "tooltip-format-activated": "Keep awake on (30-minute limit)\nAutomatic locking and screen blanking paused",
-    "tooltip-format-deactivated": "Keep awake off\nAutomatic locking and screen blanking enabled"
+    "tooltip-format-activated": "保持亮屏已开启（最长 30 分钟）\n已暂停自动锁屏和息屏",
+    "tooltip-format-deactivated": "保持亮屏已关闭\n自动锁屏和息屏正常启用"
   },
 
   "custom/power": {
     "format": "\uf011",
-    "tooltip-format": "Power menu",
+    "tooltip-format": "电源菜单",
     "on-click": "sh \"$HOME/.config/rofi/scripts/power-menu.sh\""
   },
 
   "bluetooth": {
-    "format": "bt {status}",
-    "format-disabled": "bt off",
-    "format-off": "bt off",
-    "format-on": "bt on",
-    "format-connected": "bt {device_alias}",
-    "tooltip-format": "Bluetooth: {status}",
-    "tooltip-format-connected": "{device_alias}\n{device_address}",
+    "format": "蓝牙",
+    "format-disabled": "蓝牙禁用",
+    "format-off": "蓝牙关闭",
+    "format-on": "蓝牙开启",
+    "format-connected": "蓝牙 {device_alias}",
+    "format-no-controller": "无蓝牙",
+    "tooltip-format": "蓝牙状态",
+    "tooltip-format-disabled": "蓝牙已禁用",
+    "tooltip-format-off": "蓝牙已关闭",
+    "tooltip-format-on": "蓝牙已开启，尚未连接设备",
+    "tooltip-format-connected": "已连接：{device_alias}\n地址：{device_address}",
+    "tooltip-format-no-controller": "未检测到蓝牙适配器",
     "on-click": "blueman-manager"
   },
 
   "pulseaudio": {
     "format": "{icon} {volume}%",
-    "format-muted": "muted",
+    "format-muted": "已静音",
     "format-icons": {
-      "default": ["vol"]
+      "default": ["音量"]
     },
+    "tooltip-format": "音量：{volume}%\n设备：{desc}",
+    "tooltip-format-muted": "已静音\n设备：{desc}",
     "on-click": "pavucontrol"
   },
 
   "network": {
-    "format-wifi": "wifi {essid}",
-    "format-ethernet": "eth",
-    "format-disconnected": "offline",
-    "tooltip-format": "{ifname}: {ipaddr}",
+    "format-wifi": "无线 {essid}",
+    "format-ethernet": "有线",
+    "format-disconnected": "未联网",
+    "tooltip-format": "网卡：{ifname}\n地址：{ipaddr}",
+    "tooltip-format-disconnected": "当前未连接网络",
     "on-click": "nm-connection-editor"
   },
 
   "battery": {
-    "format": "bat {capacity}%",
-    "format-charging": "chg {capacity}%",
+    "format": "电量 {capacity}%",
+    "format-charging": "充电 {capacity}%",
+    "tooltip-format": "电量：{capacity}%",
     "states": {
       "warning": 30,
       "critical": 15
@@ -93,8 +102,9 @@
   },
 
   "clock": {
+    "locale": "zh_CN.UTF-8",
     "format": "{:%H:%M}",
-    "format-alt": "{:%Y-%m-%d %H:%M}",
-    "tooltip-format": "{:%A, %B %d, %Y}"
+    "format-alt": "{:%m月%d日 %H:%M}",
+    "tooltip-format": "{:%Y年%m月%d日 %A}"
   }
 }

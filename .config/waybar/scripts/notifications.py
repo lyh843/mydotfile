@@ -29,7 +29,7 @@ class NotificationText(HTMLParser):
 
 def plain_text(value):
     if not isinstance(value, str):
-        raise ValueError("Invalid notification text")
+        raise ValueError("通知文本格式无效")
     parser = NotificationText()
     parser.feed(value)
     parser.close()
@@ -40,10 +40,10 @@ def plain_text(value):
 def parse_history(raw):
     payload = json.loads(raw)
     if payload.get("type") != "aa{sv}" or len(payload["data"]) != 1:
-        raise ValueError("Unsupported Dunst history format")
+        raise ValueError("不支持此 Dunst 历史记录格式")
     notifications = payload["data"][0]
     if not isinstance(notifications, list):
-        raise ValueError("Invalid Dunst history")
+        raise ValueError("Dunst 历史记录无效")
     return [
         tuple(plain_text(item.get(key, {}).get("data", "")) for key in
               ("appname", "summary", "body"))
@@ -54,18 +54,18 @@ def parse_history(raw):
 def status():
     paused = dunst("is-paused")
     if paused not in ("true", "false"):
-        raise ValueError("Invalid Dunst pause state")
+        raise ValueError("Dunst 勿扰状态无效")
     history = int(dunst("count", "history"))
     waiting = int(dunst("count", "waiting"))
     if min(history, waiting) < 0:
-        raise ValueError("Invalid notification count")
+        raise ValueError("通知数量无效")
     icon = "\uf1f6" if paused == "true" else "\uf0f3"
     return {
         "text": f"{icon} {history}",
         "class": "paused" if paused == "true" else "normal",
         "tooltip": (
-            f"Do not disturb: {'on' if paused == 'true' else 'off'}\n"
-            f"History: {history}\nWaiting: {waiting}"
+            f"勿扰模式：{'已开启' if paused == 'true' else '已关闭'}\n"
+            f"历史通知：{history} 条\n待显示：{waiting} 条"
         ),
     }
 
@@ -78,15 +78,15 @@ def message(text):
 def show_history():
     notifications = parse_history(dunst("history"))
     if not notifications:
-        message("No notification history")
+        message("暂无历史通知")
         return
     rows = [
-        " ".join(f"{app or 'Application'}: {summary or body or '(empty)'}".split())
+        " ".join(f"{app or '未知应用'}：{summary or body or '（无内容）'}".split())
         for app, summary, body in notifications
     ]
     result = subprocess.run(
         ["rofi", "-dmenu", "-i", "-no-custom", "-no-markup-rows",
-         "-format", "i", "-p", "Notifications"],
+         "-format", "i", "-p", "通知历史"],
         input="\n".join(rows) + "\n", capture_output=True, text=True, check=False,
     )
     if result.returncode == 1:
@@ -94,7 +94,7 @@ def show_history():
     result.check_returncode()
     index = int(result.stdout.strip())
     if not 0 <= index < len(notifications):
-        raise ValueError("Invalid notification selection")
+        raise ValueError("所选通知无效")
     app, summary, body = notifications[index]
     # Read details without unpausing Dunst or replaying an old notification.
     message(f"{app}\n{summary}\n\n{body}".strip())
@@ -103,7 +103,7 @@ def show_history():
 def main():
     action = sys.argv[1] if len(sys.argv) == 2 else ""
     if action not in ("status", "toggle", "history"):
-        print("Usage: notifications.py status|toggle|history", file=sys.stderr)
+        print("用法：notifications.py status|toggle|history", file=sys.stderr)
         return 2
     try:
         if action == "status":
@@ -114,15 +114,15 @@ def main():
             show_history()
     except (OSError, subprocess.SubprocessError, ValueError, KeyError,
             TypeError, AttributeError) as error:
-        print(f"Notifications: {error}", file=sys.stderr)
+        print(f"通知服务错误：{error}", file=sys.stderr)
         if action == "status":
             print(json.dumps({
                 "text": "\uf071", "class": "error",
-                "tooltip": "Notifications unavailable",
+                "tooltip": "通知服务暂不可用",
             }))
             return 0
         try:
-            message("Notifications unavailable")
+            message("通知服务暂不可用")
         except OSError:
             pass
         return 1

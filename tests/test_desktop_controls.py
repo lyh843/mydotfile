@@ -67,21 +67,21 @@ sys.exit(int(os.environ["COMMAND_STATUS"]))
             calls = [json.loads(line) for line in log.read_text().splitlines()]
             for call in calls:
                 if call["command"] == "rofi":
-                    self.assertEqual(call["input"].splitlines()[0], "Cancel")
+                    self.assertEqual(call["input"].splitlines()[0], "取消")
                     self.assertIn("-no-custom", call["args"])
             return result, calls
 
     def test_cancel_unknown_and_command_like_input_are_inert(self):
-        for reply, code in (("", 1), ("Cancel", 0), ("Unknown", 0),
-                            ("Restart; systemctl poweroff", 0)):
+        for reply, code in (("", 1), ("取消", 0), ("未知选项", 0), ("Restart", 0),
+                            ("重启; systemctl poweroff", 0)):
             with self.subTest(reply=reply):
                 result, calls = self.run_menu([(reply, code)])
                 self.assertEqual(result.returncode, 0)
                 self.assertEqual([c["command"] for c in calls], ["rofi"])
 
     def test_destructive_actions_require_exact_confirmation(self):
-        for action in ("Log out", "Restart", "Shut down"):
-            for confirmation, code in (("Cancel", 0), ("", 1), ("Confirm; reboot", 0)):
+        for action in ("注销", "重启", "关机"):
+            for confirmation, code in (("取消", 0), ("", 1), ("Confirm", 0), ("确认; reboot", 0)):
                 with self.subTest(action=action, confirmation=confirmation):
                     result, calls = self.run_menu([(action, 0), (confirmation, code)])
                     self.assertEqual(result.returncode, 0)
@@ -89,20 +89,24 @@ sys.exit(int(os.environ["COMMAND_STATUS"]))
 
     def test_confirmed_actions_dispatch_only_expected_commands(self):
         actions = {
-            "Log out": ("hyprctl", ["dispatch", "exit"]),
-            "Restart": ("systemctl", ["reboot"]),
-            "Shut down": ("systemctl", ["poweroff"]),
+            "注销": ("hyprctl", ["dispatch", "exit"]),
+            "重启": ("systemctl", ["reboot"]),
+            "关机": ("systemctl", ["poweroff"]),
         }
         for action, (command, args) in actions.items():
             with self.subTest(action=action):
-                result, calls = self.run_menu([(action, 0), ("Confirm", 0)])
+                result, calls = self.run_menu([(action, 0), ("确认", 0)])
                 self.assertEqual(result.returncode, 0)
                 self.assertEqual(len(calls), 3)
+                self.assertEqual(calls[0]["args"][calls[0]["args"].index("-p") + 1], "电源")
+                self.assertEqual(
+                    calls[1]["args"][calls[1]["args"].index("-p") + 1], f"确认{action}？"
+                )
                 self.assertEqual((calls[-1]["command"], calls[-1]["args"]), (command, args))
 
     def test_lock_and_sleep_need_no_extra_confirmation(self):
         for action, command, args in (
-            ("Lock", "hyprlock", []), ("Sleep", "systemctl", ["suspend"])
+            ("锁屏", "hyprlock", []), ("睡眠", "systemctl", ["suspend"])
         ):
             with self.subTest(action=action):
                 result, calls = self.run_menu([(action, 0)])
@@ -111,7 +115,7 @@ sys.exit(int(os.environ["COMMAND_STATUS"]))
                 self.assertEqual((calls[-1]["command"], calls[-1]["args"]), (command, args))
 
     def test_backend_failure_is_not_reported_as_success(self):
-        result, _ = self.run_menu([("Restart", 0), ("Confirm", 0)], command_status=9)
+        result, _ = self.run_menu([("重启", 0), ("确认", 0)], command_status=9)
         self.assertEqual(result.returncode, 9)
 
 
@@ -123,7 +127,12 @@ class NotificationTests(unittest.TestCase):
                     state = notifications.status()
                 self.assertEqual(state["class"], expected)
                 self.assertIn("20", state["text"])
-                self.assertIn("Waiting: 3", state["tooltip"])
+                self.assertIn("待显示：3 条", state["tooltip"])
+                self.assertIn("历史通知：20 条", state["tooltip"])
+                self.assertIn(
+                    f"勿扰模式：{'已开启' if paused == 'true' else '已关闭'}",
+                    state["tooltip"],
+                )
 
     def test_invalid_status_is_rejected(self):
         for values in (["unknown"], ["false", "-1", "0"], ["true", "bad"]):
@@ -179,7 +188,16 @@ class NotificationTests(unittest.TestCase):
         with patch.object(notifications, "dunst", return_value=history_payload([])):
             with patch.object(notifications, "message") as message:
                 notifications.show_history()
-        message.assert_called_once_with("No notification history")
+        message.assert_called_once_with("暂无历史通知")
+
+    def test_history_menu_uses_chinese_fallback_labels(self):
+        result = subprocess.CompletedProcess(["rofi"], 1, stdout="")
+        with patch.object(notifications, "dunst", return_value=history_payload([("", "", "")])):
+            with patch.object(notifications.subprocess, "run", return_value=result) as run:
+                notifications.show_history()
+        self.assertEqual(run.call_args.kwargs["input"], "未知应用：（无内容）\n")
+        args = run.call_args.args[0]
+        self.assertEqual(args[args.index("-p") + 1], "通知历史")
 
     def test_detail_dialog_escapes_markup(self):
         with patch.object(notifications.subprocess, "run") as run:
@@ -194,7 +212,9 @@ class NotificationTests(unittest.TestCase):
             with patch.object(notifications, "dunst", side_effect=FileNotFoundError("dunstctl")):
                 with contextlib.redirect_stdout(output), contextlib.redirect_stderr(io.StringIO()):
                     self.assertEqual(notifications.main(), 0)
-        self.assertEqual(json.loads(output.getvalue())["class"], "error")
+        state = json.loads(output.getvalue())
+        self.assertEqual(state["class"], "error")
+        self.assertEqual(state["tooltip"], "通知服务暂不可用")
 
     def test_toggle_only_changes_pause_state(self):
         with patch.object(sys, "argv", ["notifications.py", "toggle"]):
@@ -204,6 +224,47 @@ class NotificationTests(unittest.TestCase):
 
 
 class IntegrationTests(unittest.TestCase):
+    def test_configured_interface_labels_are_chinese(self):
+        bar = json.loads((ROOT / ".config/waybar/config.jsonc").read_text())
+        self.assertEqual(bar["custom/power"]["tooltip-format"], "电源菜单")
+        self.assertIn("30分", bar["idle_inhibitor"]["format-icons"]["activated"])
+        self.assertIn("已暂停自动锁屏", bar["idle_inhibitor"]["tooltip-format-activated"])
+        self.assertEqual(bar["pulseaudio"]["format-muted"], "已静音")
+        self.assertEqual(bar["network"]["format-disconnected"], "未联网")
+        self.assertEqual(bar["clock"]["locale"], "zh_CN.UTF-8")
+        for key, value in bar["bluetooth"].items():
+            if key.startswith(("format", "tooltip-format")):
+                self.assertNotIn("{status}", value)
+                self.assertRegex(value, r"[\u4e00-\u9fff]")
+
+    def test_chinese_locale_reaches_session_and_services(self):
+        locale = (ROOT / ".config/environment.d/20-locale.conf").read_text()
+        hyprland = (ROOT / ".config/hypr/hyprland.conf").read_text()
+        imported = next(
+            line for line in hyprland.splitlines()
+            if "systemctl --user import-environment" in line
+        ).split()
+        for key, value in (
+            ("LANG", "zh_CN.UTF-8"), ("LANGUAGE", "zh_CN:zh"),
+            ("LC_MESSAGES", "zh_CN.UTF-8"), ("LC_TIME", "zh_CN.UTF-8"),
+        ):
+            with self.subTest(key=key):
+                self.assertIn(f"{key}={value}", locale)
+                self.assertIn(f"env = {key},{value}", hyprland)
+                self.assertIn(key, imported)
+
+    def test_lock_and_launcher_prompts_are_chinese(self):
+        lock = (ROOT / ".config/hypr/hyprlock.conf").read_text()
+        self.assertIn("placeholder_text = 请输入密码", lock)
+        self.assertIn("check_text = 正在验证", lock)
+        self.assertIn("fail_text = 验证失败，请重试", lock)
+        rofi = (ROOT / ".config/rofi/config.rasi").read_text()
+        self.assertIn('placeholder: "搜索"', rofi)
+        self.assertIn('display-drun: "应用"', rofi)
+        self.assertIn('display-dmenu: "选择"', rofi)
+        hyprland = (ROOT / ".config/hypr/hyprland.conf").read_text()
+        self.assertIn('rofi -dmenu -p "剪贴板"', hyprland)
+
     def test_keep_awake_defaults_and_manual_lock_flow(self):
         bar = json.loads((ROOT / ".config/waybar/config.jsonc").read_text())
         inhibitor = bar["idle_inhibitor"]

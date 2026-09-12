@@ -41,7 +41,7 @@
     max_icon_size = 48
     sticky_history = yes
     history_length = 20
-    dmenu = rofi -dmenu
+    dmenu = rofi -dmenu -p 通知操作
     browser = xdg-open
     always_run_script = true
     title = Dunst

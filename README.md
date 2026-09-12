@@ -3,6 +3,8 @@
 This is a small, readable Hyprland desktop setup for a fresh Arch install.
 It is meant to be copied piece by piece, not treated as a magic installer.
 
+中文文档：[桌面功能与使用指南](docs/usage-guide.zh-CN.md)
+
 ## Install Packages
 
 Run from the repository root on Arch Linux with `sudo` and `pacman` available.
@@ -42,6 +44,12 @@ sudo locale-gen
 
 To use a different locale, update both `.config/environment.d/20-locale.conf`
 and the locale variables in `.config/hypr/hyprland.conf`.
+
+本仓库可配置的菜单、提示、状态文字和锁屏信息使用简体中文。
+`LANGUAGE=zh_CN:zh` 用于支持 gettext 的应用，`LC_TIME=zh_CN.UTF-8` 用于日期。
+更新语言配置后需注销并重新登录，且须先生成 `zh_CN.UTF-8` locale。
+应用名、设备名、通知原文和第三方程序自身的内置文案不由本仓库翻译；
+第三方程序是否显示中文，仍取决于其中文支持。
 
 On a fresh install, enable NetworkManager. If another network service already
 manages your connections, plan that migration before enabling a second one:
@@ -149,7 +157,8 @@ output in feedback. Do not run the desktop OSD server as root.
 
 Click the power icon or press `SUPER + Shift + E`. Lock and sleep execute
 directly; logout, restart, and shutdown each open a second confirmation menu.
-Both menus select `Cancel` initially, and Escape cancels without an action.
+Both menus select `取消` initially; destructive actions require `确认`.
+Escape cancels without an action.
 The former direct-logout binding has been replaced.
 
 Sleep uses the existing Hypridle sleep-lock flow. Keep `hypridle` running:
@@ -171,7 +180,7 @@ retains at most 20 history entries, as configured in
 ### Keep awake
 
 Click the coffee icon to pause idle locking and screen blanking for 30 minutes.
-Its amber `30m` state is a duration limit, not a live countdown. Click again to
+Its amber `30分` state is a duration limit, not a live countdown. Click again to
 restore idle handling early; otherwise Waybar releases the inhibitor when the
 timer expires. The control starts off after a Waybar restart.
 

@@ -6,23 +6,23 @@ choose() {
         -theme-str 'window { width: 360px; } listview { lines: 6; fixed-height: false; }'
 }
 
-action=$(printf '%s\n' 'Cancel' 'Lock' 'Sleep' 'Log out' 'Restart' 'Shut down' |
-    choose 'Power') || exit 0
+action=$(printf '%s\n' '取消' '锁屏' '睡眠' '注销' '重启' '关机' |
+    choose '电源') || exit 0
 
 case "$action" in
-    Lock) exec hyprlock ;;
-    Sleep) exec systemctl suspend ;;
-    'Log out' | Restart | 'Shut down')
+    锁屏) exec hyprlock ;;
+    睡眠) exec systemctl suspend ;;
+    注销 | 重启 | 关机)
         # Cancellation is the default; never interpret menu output as a command.
-        confirm=$(printf '%s\n' 'Cancel' 'Confirm' |
-            choose "$action?") || exit 0
-        [ "$confirm" = 'Confirm' ] || exit 0
+        confirm=$(printf '%s\n' '取消' '确认' |
+            choose "确认${action}？") || exit 0
+        [ "$confirm" = '确认' ] || exit 0
         ;;
     *) exit 0 ;;
 esac
 
 case "$action" in
-    'Log out') exec hyprctl dispatch exit ;;
-    Restart) exec systemctl reboot ;;
-    'Shut down') exec systemctl poweroff ;;
+    注销) exec hyprctl dispatch exit ;;
+    重启) exec systemctl reboot ;;
+    关机) exec systemctl poweroff ;;
 esac

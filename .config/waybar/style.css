@@ -84,7 +84,7 @@ window#waybar {
 }
 
 #idle_inhibitor {
-  min-width: 48px;
+  min-width: 60px;
 }
 
 #idle_inhibitor.activated {

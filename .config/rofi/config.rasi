@@ -5,9 +5,10 @@ configuration {
   font: "JetBrainsMono Nerd Font 12";
   terminal: "wezterm";
   drun-display-format: "{name}";
-  display-drun: "apps";
-  display-run: "run";
-  display-window: "win";
+  display-drun: "应用";
+  display-run: "运行";
+  display-window: "窗口";
+  display-dmenu: "选择";
 }
 
 * {
@@ -47,7 +48,7 @@ prompt {
 
 entry {
   text-color: @text;
-  placeholder: "Search";
+  placeholder: "搜索";
   placeholder-color: @muted;
 }
 
@@ -79,4 +80,3 @@ element-icon {
 element-text {
   text-color: inherit;
 }
-
