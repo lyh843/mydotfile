@@ -72,6 +72,17 @@ element selected {
   text-color: #11111bff;
 }
 
+element normal.urgent,
+element alternate.urgent {
+  background-color: @urgent;
+  text-color: #11111bff;
+}
+
+element selected.urgent {
+  background-color: @accent;
+  text-color: #11111bff;
+}
+
 element-icon {
   size: 20px;
   margin: 0 10px 0 0;

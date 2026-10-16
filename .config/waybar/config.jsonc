@@ -12,8 +12,13 @@
 
   "hyprland/workspaces": {
     "disable-scroll": true,
-    "all-outputs": true,
-    "format": "{name}"
+    "all-outputs": false,
+    "move-to-monitor": false,
+    "format": "{name}",
+    "persistent-workspaces": {
+      "eDP-1": [1, 2, 3, 4, 5],
+      "DP-1": [6, 7, 8, 9, 10]
+    }
   },
 
   "hyprland/window": {

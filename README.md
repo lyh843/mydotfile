@@ -106,12 +106,16 @@ fi
 - `SUPER + B`: browser
 - `SUPER + F`: fullscreen
 - `SUPER + V`: toggle floating
+- `SUPER + P`: display mode menu (extend, mirror, internal only, external only)
 - `SUPER + T`: toggle split direction
 - `SUPER + H/J/K/L`: focus left/down/up/right
 - `SUPER + Shift + H/J/K/L`: move window left/down/up/right
+- `SUPER + Arrow keys`: focus the monitor in that direction
+- `SUPER + Shift + Arrow keys`: move the focused window to the monitor in that direction
 - `SUPER + Ctrl + H/J/K/L`: resize window
-- `SUPER + 1..9`: switch workspace
-- `SUPER + Shift + 1..9`: move window to workspace
+- `SUPER + 1..5`: switch to an internal-display workspace
+- `SUPER + 6..9 / 0`: switch to an external-display workspace (0 selects 10)
+- `SUPER + Shift + 1..9 / 0`: move window to the corresponding workspace
 - `SUPER + Print`: screenshot region
 - `Ctrl + Alt + L`: lock screen
 - `SUPER + N`: notification history
@@ -135,6 +139,48 @@ Edit these first:
 The default wallpaper path is `~/Pictures/wallpapers/current.jpg`.
 
 ## Desktop Controls
+
+### Display modes
+
+This laptop uses a fixed workspace split: `eDP-1` owns 1-5 and `DP-1` owns
+6-10, with defaults 1 and 6 respectively. Each Waybar shows only its monitor's
+workspaces, including empty placeholders. `SUPER + mouse wheel` cycles assigned
+workspaces on the current monitor instead of jumping between displays. Numeric
+bindings intentionally focus the display owning the selected workspace.
+Move a window to the other display with `SUPER + Shift + 6` (external workspace
+6) or `SUPER + Shift + 1` (internal workspace 1), without dragging.
+
+The split is tied to these output names, not their relative positions. If using
+another port or computer, update the ten `workspace` rules in `hyprland.conf`
+and the `persistent-workspaces` map in Waybar's `config.jsonc` together.
+
+Press `SUPER + P` to open the Chinese Rofi display menu. Extend opens a second menu
+to place external displays to the right, left, above, or below the internal display;
+multiple externals form a chain in the selected direction. Mirror copies the internal display
+to every external display. Internal-only disables external displays; external-only
+enables external displays side by side and disables the internal display.
+The old pseudo-tiling binding on `SUPER + P` has been replaced.
+
+Use `SUPER + Arrow keys` to focus a monitor and `SUPER + Shift + Arrow keys` to
+send the focused window to that monitor (focus follows the window). Directions
+follow the selected display arrangement; for example, an external display above
+the laptop is reached with Up. The existing H/J/K/L window controls are unchanged.
+These actions move between displays of this computer, not independent computers,
+and are intended for extended mode rather than mirrored displays.
+
+The helper uses Python's standard library, Rofi, and `hyprctl`. It detects connected
+outputs, including disabled ones, and refuses external modes when no external
+display is connected. New destinations are enabled before other screens turn off.
+After switching, select `保留此设置` within 15 seconds; Escape, cancellation, or
+timeout restores the previous display parameters. Restoring display parameters
+does not necessarily restore window/workspace placement after disabling an output.
+
+These are temporary runtime settings, not saved monitor profiles. Reloading with
+`SUPER + Shift + R` restores the monitor rules in `hyprland.conf`. In external-only
+mode, switch back before unplugging the external display; if the internal screen
+stays dark after unplugging, use that reload shortcut. This does not change lid,
+audio routing, idle locking, or media playback behavior. External-display behavior
+still needs a hardware check on the target machine.
 
 ### Volume and brightness
 

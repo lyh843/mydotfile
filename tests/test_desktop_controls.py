@@ -123,10 +123,15 @@ class NotificationTests(unittest.TestCase):
     def test_status_and_paused_state(self):
         for paused, expected in (("false", "normal"), ("true", "paused")):
             with self.subTest(paused=paused):
-                with patch.object(notifications, "dunst", side_effect=[paused, "20", "3"]):
+                calls = [paused, "3", "20"]
+                if paused == "false":
+                    calls.append(history_payload([("Mail", "New", "Body")]))
+                with patch.object(notifications, "dunst", side_effect=calls), \
+                     patch.object(notifications, "load_state", return_value=(set(), set())), \
+                     patch.object(notifications, "save_state"):
                     state = notifications.status()
-                self.assertEqual(state["class"], expected)
-                self.assertIn("20", state["text"])
+                self.assertIn(expected, state["class"])
+                self.assertIn("1" if paused == "false" else "0", state["text"])
                 self.assertIn("待显示：3 条", state["tooltip"])
                 self.assertIn("历史通知：20 条", state["tooltip"])
                 self.assertIn(
@@ -158,20 +163,23 @@ class NotificationTests(unittest.TestCase):
             ("First", "Same subject", "One"), ("Second", "Same subject", "Two")
         ])
         result = subprocess.CompletedProcess(["rofi"], 0, stdout="1\n")
-        with patch.object(notifications, "dunst", return_value=raw) as dunst:
+        with patch.object(notifications, "dunst", side_effect=[raw, "true"]) as dunst:
             with patch.object(notifications.subprocess, "run", return_value=result) as run:
-                with patch.object(notifications, "message") as message:
+                with patch.object(notifications, "message") as message, \
+                     patch.object(notifications, "load_state", return_value=(set(), set())), \
+                     patch.object(notifications, "save_state"):
                     notifications.show_history()
-        dunst.assert_called_once_with("history")
+        self.assertEqual(dunst.call_args_list[0], unittest.mock.call("history"))
         message.assert_called_once_with("Second\nSame subject\n\nTwo")
         self.assertIn("-format", run.call_args.args[0])
         self.assertEqual(len(run.call_args.kwargs["input"].splitlines()), 2)
 
     def test_cancel_does_not_open_details(self):
         result = subprocess.CompletedProcess(["rofi"], 1, stdout="")
-        with patch.object(notifications, "dunst", return_value=history_payload([("A", "B", "C")])):
+        with patch.object(notifications, "dunst", side_effect=[history_payload([("A", "B", "C")]), "true"]):
             with patch.object(notifications.subprocess, "run", return_value=result):
-                with patch.object(notifications, "message") as message:
+                with patch.object(notifications, "message") as message, \
+                     patch.object(notifications, "load_state", return_value=(set(), set())):
                     notifications.show_history()
         message.assert_not_called()
 
@@ -179,9 +187,10 @@ class NotificationTests(unittest.TestCase):
         for selection in ("-1", "1", "not-an-index"):
             with self.subTest(selection=selection):
                 result = subprocess.CompletedProcess(["rofi"], 0, stdout=selection)
-                with patch.object(notifications, "dunst", return_value=history_payload([("A", "B", "C")])):
+                with patch.object(notifications, "dunst", side_effect=[history_payload([("A", "B", "C")]), "true"]):
                     with patch.object(notifications.subprocess, "run", return_value=result):
-                        with self.assertRaises(ValueError):
+                        with patch.object(notifications, "load_state", return_value=(set(), set())), \
+                             self.assertRaises(ValueError):
                             notifications.show_history()
 
     def test_empty_history_has_explicit_state(self):
@@ -192,12 +201,38 @@ class NotificationTests(unittest.TestCase):
 
     def test_history_menu_uses_chinese_fallback_labels(self):
         result = subprocess.CompletedProcess(["rofi"], 1, stdout="")
-        with patch.object(notifications, "dunst", return_value=history_payload([("", "", "")])):
+        with patch.object(notifications, "dunst", side_effect=[history_payload([("", "", "")]), "true"]):
             with patch.object(notifications.subprocess, "run", return_value=result) as run:
-                notifications.show_history()
+                with patch.object(notifications, "load_state", return_value=(set(), set())):
+                    notifications.show_history()
         self.assertEqual(run.call_args.kwargs["input"], "未知应用：（无内容）\n")
         args = run.call_args.args[0]
         self.assertEqual(args[args.index("-p") + 1], "通知历史")
+
+    def test_unread_count_freezes_while_paused(self):
+        with patch.object(notifications, "dunst", side_effect=["true", "7", "20"]) as dunst, \
+             patch.object(notifications, "load_state", return_value=({"a"}, {"a"})), \
+             patch.object(notifications, "save_state") as save:
+            state = notifications.status()
+        self.assertIn("1", state["text"])
+        self.assertIn("未读通知：1 条", state["tooltip"])
+        self.assertEqual(dunst.call_count, 3)
+        save.assert_not_called()
+
+    def test_reading_notification_clears_unread_and_marks_rows(self):
+        raw = history_payload([("Mail", "Unread", "One"), ("Chat", "Read", "Two")])
+        items = notifications.parse_history_items(raw)
+        result = subprocess.CompletedProcess(["rofi"], 0, stdout="0\n")
+        with patch.object(notifications, "dunst", side_effect=[raw, "true"]), \
+             patch.object(notifications, "load_state", return_value=({i[0] for i in items}, {items[0][0]})), \
+             patch.object(notifications, "save_state") as save, \
+             patch.object(notifications.subprocess, "run", return_value=result) as run, \
+             patch.object(notifications, "message"):
+            notifications.show_history()
+        rows = run.call_args.kwargs["input"].splitlines()
+        self.assertIn("\0urgent\x1ftrue", rows[0])
+        self.assertNotIn("\0urgent\x1ftrue", rows[1])
+        self.assertEqual(save.call_args.args[1], set())
 
     def test_detail_dialog_escapes_markup(self):
         with patch.object(notifications.subprocess, "run") as run:
@@ -205,6 +240,7 @@ class NotificationTests(unittest.TestCase):
         args = run.call_args.args[0]
         self.assertEqual(args[2], "&lt;b&gt;Not markup&lt;/b&gt; &amp; text")
         self.assertIn("-markup", args)
+        self.assertTrue(any("#ffffffff" in argument for argument in args))
 
     def test_status_error_still_emits_valid_waybar_json(self):
         output = io.StringIO()

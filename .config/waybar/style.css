@@ -78,6 +78,15 @@ window#waybar {
   color: #f9e2af;
 }
 
+#custom-notifications.has-unread {
+  color: #f38ba8;
+  background: rgba(243, 139, 168, 0.20);
+}
+
+#custom-notifications.all-read {
+  color: #a6adc8;
+}
+
 #custom-notifications.error,
 #custom-power {
   color: #f38ba8;
